@@ -14,6 +14,7 @@
 * [Repository File Hierarchy](#repository-file-hierarchy)
 * [PART 1: Single-Agent Navigation with Static Obstacles](#part-1-single-agent-navigation-with-static-obstacles)
 * [PART 2: Multi-Agent Dynamic Overtaking & Dual Telemetry](#part-2-multi-agent-dynamic-overtaking--dual-telemetry)
+* [PART 2B: Multi-Agent 4-Vehicle Race & Stabilized Overtaking](#part-2b-multi-agent-4-vehicle-race--stabilized-overtaking)
 
 ---
 
