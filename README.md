@@ -389,3 +389,40 @@ In **Part 2**, the simulation environment is upgraded to a **multi-agent racing 
    python3 ~/F1Tenth-Repository/src/gap_follow/scripts/bag_to_csv.py rosbag_part2 csv_part2
    ```
    *Output files in `csv_part2/`:* `odometry.csv`, `lidar.csv`, `velocity.csv`, `opp_odometry.csv`, `opp_lidar.csv`, `opp_velocity.csv`.
+   ---
+
+## Parte 2B: Carrera Multi-Agente (4 Vehículos + Obstáculos Estáticos y Rebase Estabilizado)
+
+Esta extensión incorpora un escenario competitivo de **4 vehículos autónomos simultáneos** (1 vehículo principal `Ego` partiendo en 4.ª posición y 3 oponentes activos `Opp1`, `Opp2`, `Opp3`) junto con obstáculos estáticos en pista, manteniendo la estabilidad direccional en recta y el trazado seguro en horquillas cerradas.
+
+### Arquitectura de Archivos (`Parte_2b/`)
+* `Parte_2b/gap_follow/reactive_node.py`: Controlador reactivo *Follow the Gap + Disparity Extender* parametrizable para múltiples instancias (`is_ego`, `scan_topic`, `drive_topic`, `odom_topic`, `max_speed`).
+* `Parte_2b/config/sim.yaml`: Configuración de posiciones iniciales de parrilla y parámetros de simulación multi-agente.
+* `Parte_2b/config/gym_bridge_launch.py`: Archivo de lanzamiento del puente ROS 2 para los 4 agentes.
+
+### Mejoras Clave Implementadas en `reactive_node.py`
+1. **Eliminación de zigzagueo en recta (Filtro de Corredor Navegable):** En tramos rectos filtra rayos con umbral `> 2.4 m` dentro de `±70°`, excluyendo los muros laterales paralelos (`~1.0 m`) y combinando control proporcional con amortiguamiento de guiñada (`-0.065 * odom_ang_vel`).
+2. **Rebase limpio con compromiso de carril (`pass_side`):** Detecta tráfico anticipadamente (`±14°` a `< 6.5 m`), bloquea el carril libre seleccionado hasta completar el adelantamiento y evalúa el espacio frontal físico (`±6.5°`) para acelerar a `6.2–7.4 m/s` al rebasar a los oponentes.
+3. **Trazado seguro de 4 autos en horquillas (`±118°`):** Al detectar curva (`max_forward_depth < 12.0 m`), aísla la salida real de la horquilla (`> 3.6 m`), aplica bloqueo inmediato de dirección (`kp = 1.0`) y regula la velocidad de entrada (`1.65 m/s` en oponentes, `2.0 m/s` en vehículo principal) junto con control de distancia entre oponentes (`v_nose`).
+
+### Ejecución de la Parte 2B (5 Terminales)
+1. **Simulador:**
+   ```bash
+   ros2 launch f1tenth_gym_ros gym_bridge_launch.py
+   ```
+2. **Oponente 1 — Naranja (`2.6 m/s`):**
+   ```bash
+   ros2 run gap_follow reactive_node --ros-args -r __node:=opp1_node -p scan_topic:=/opp_scan -p drive_topic:=/opp_drive -p odom_topic:=/opp_racecar/odom -p max_speed:=2.6 -p is_ego:=false
+   ```
+3. **Oponente 2 — Azul (`2.9 m/s`):**
+   ```bash
+   ros2 run gap_follow reactive_node --ros-args -r __node:=opp2_node -p scan_topic:=/opp2_scan -p drive_topic:=/opp2_drive -p odom_topic:=/opp2_racecar/odom -p max_speed:=2.9 -p is_ego:=false
+   ```
+4. **Oponente 3 — Amarillo (`3.2 m/s`):**
+   ```bash
+   ros2 run gap_follow reactive_node --ros-args -r __node:=opp3_node -p scan_topic:=/opp3_scan -p drive_topic:=/opp3_drive -p odom_topic:=/opp3_racecar/odom -p max_speed:=3.2 -p is_ego:=false
+   ```
+5. **Vehículo Principal (`9.5 m/s` + Telemetría):**
+   ```bash
+   ros2 run gap_follow reactive_node
+   ```
