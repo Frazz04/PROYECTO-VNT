@@ -391,9 +391,15 @@ In **Part 2**, the simulation environment is upgraded to a **multi-agent racing 
    *Output files in `csv_part2/`:* `odometry.csv`, `lidar.csv`, `velocity.csv`, `opp_odometry.csv`, `opp_lidar.csv`, `opp_velocity.csv`.
    ---
 
+---
+
 ## Parte 2B: Carrera Multi-Agente (4 Vehículos + Obstáculos Estáticos y Rebase Estabilizado)
 
 Esta extensión incorpora un escenario competitivo de **4 vehículos autónomos simultáneos** (1 vehículo principal `Ego` partiendo en 4.ª posición y 3 oponentes activos `Opp1`, `Opp2`, `Opp3`) junto con obstáculos estáticos en pista, manteniendo la estabilidad direccional en recta y el trazado seguro en horquillas cerradas.
+
+### Video Demostrativo y Telemetría (Parte 2B)
+* **Demostración en Simulación (4 Vehículos + Rebase):** [Ver video en YouTube](YOUR_YOUTUBE_LINK_PART_2B)
+* **Datos de Telemetría (`rosbag`):** [Descargar archivo rosbag en Google Drive](YOUR_DRIVE_LINK_ROSBAG_PART_2B)
 
 ### Arquitectura de Archivos (`Parte_2b/`)
 * `Parte_2b/gap_follow/reactive_node.py`: Controlador reactivo *Follow the Gap + Disparity Extender* parametrizable para múltiples instancias (`is_ego`, `scan_topic`, `drive_topic`, `odom_topic`, `max_speed`).
